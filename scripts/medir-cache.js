@@ -1,6 +1,6 @@
 // S2-04: recomendación de horario con y sin caché, contra el stack de Docker (backend en :3000).
 // Uso, con el stack arriba: T_ASOCIADO=<token> T_SUPER=<token> node scripts/medir-cache.js
-// (tokens de npm run token:dev; no se imprimen). Usa redis-cli del contenedor cootep-datos-redis-1.
+// (tokens de npm run token:dev; no se imprimen). Usa redis-cli del contenedor cootep2-datos-redis-1.
 const { execFileSync } = require('node:child_process');
 
 const API = 'http://127.0.0.1:3000/api/v1';
@@ -8,7 +8,7 @@ const SIN_CACHE = 100;
 const CON_CACHE = 500;
 
 function redis(...args) {
-  return execFileSync('docker', ['exec', 'cootep-datos-redis-1', 'redis-cli', ...args], { encoding: 'utf8', env: { ...process.env, MSYS_NO_PATHCONV: '1' } });
+  return execFileSync('docker', ['exec', 'cootep2-datos-redis-1', 'redis-cli', ...args], { encoding: 'utf8', env: { ...process.env, MSYS_NO_PATHCONV: '1' } });
 }
 function borrarRecomendaciones() {
   const claves = redis('--scan', '--pattern', 'cache:recomendacion:*').split(/\r?\n/).filter(Boolean);

@@ -3,23 +3,24 @@
 Prototipo académico de filas virtuales para 8 agencias simuladas de COOTEP
 (Programación Avanzada – Bases de Datos No Relacionales, Uniputumayo, 2026-2).
 
-Este es el repositorio **paraguas** de la entrega: contiene la infraestructura Docker,
-la documentación y, como submódulos, los cinco repositorios de código. Su etiqueta
-(`v1.0.0`, por ejemplo) fija el commit exacto de cada submódulo, así que es el único
-enlace y el único identificador que se entrega en Moodle.
+Este es el repositorio **paraguas** de la entrega: contiene la infraestructura Docker, la
+documentación y los scripts. Los cinco repositorios de código se clonan dentro de `apps/` con
+`scripts/clonar-repositorios.sh`. Esta segunda entrega (Arquitectura de Software) vive en seis
+repositorios nuevos con el sufijo **`-2`**; la primera quedó en los repositorios originales con la
+etiqueta `v1.0.0`.
 
 ## Repositorios de la organización
 
 Organización: <https://github.com/COOTEP-GESTOR-TURNOS>
 
-| Repositorio | Tecnología | Arquitectura | Submódulo en |
+| Repositorio | Tecnología | Arquitectura | Carpeta en |
 | --- | --- | --- | --- |
-| `backend-principal` | TypeScript · NestJS 11 · Node.js 22 | Hexagonal | `apps/backend-principal` |
-| `backend-motor-filas` | Java 21 · Spring Boot 3.5 | MVC | `apps/motor-filas` |
-| `cootep-fastAPI` | Python 3.12 · FastAPI | MVC | `apps/analitica` |
-| `frontend` | React 19 · Vite 6 · nginx | Componentes por rol | `apps/web` |
-| `mobile` | React Native · Expo SDK 58 (APK) | Pantallas por rol | `apps/movil` |
-| `cootep-turno` (este) | Docker Compose, scripts, documentación | — | — |
+| `backend-principal-2` | TypeScript · NestJS 11 · Node.js 22 | Hexagonal | `apps/backend-principal` |
+| `backend-motor-filas-2` | Java 21 · Spring Boot 3.5 | MVC | `apps/motor-filas` |
+| `cootep-fastAPI-2` | Python 3.12 · FastAPI | MVC | `apps/analitica` |
+| `frontend-2` | React 19 · Vite 6 · nginx | Componentes por rol | `apps/web` |
+| `mobile-2` | React Native · Expo SDK 58 (APK) | Pantallas por rol | `apps/movil` |
+| `cootep-turno-2` (este) | Docker Compose, scripts, documentación | — | — |
 
 ## Arquitectura
 
@@ -52,17 +53,18 @@ flowchart LR
 ```
 
 Solo el backend principal recibe a los clientes. El motor de filas y la analítica no
-publican puertos: se alcanzan únicamente dentro de la red externa `cootep-net`.
+publican puertos: se alcanzan únicamente dentro de la red externa `cootep2-net`.
 
 ## Puesta en marcha
 
 Requisitos: Docker Desktop con Compose v2, Git y unos 8 GB de RAM libres.
 
 ```bash
-git clone --recurse-submodules https://github.com/COOTEP-GESTOR-TURNOS/cootep-turno.git
+git clone https://github.com/COOTEP-GESTOR-TURNOS/cootep-turno-2.git cootep-turno
 cd cootep-turno
+bash scripts/clonar-repositorios.sh          # los cinco repositorios de código en apps/ (main)
 cp infra/.env.example infra/.env        # y cambie TODAS las contraseñas
-docker network create cootep-net
+docker network create cootep2-net
 docker compose -f infra/compose.datos.yml up -d --wait
 docker compose -f infra/compose.apps.yml up -d --build --wait
 docker compose -f infra/compose.apps.yml exec backend-principal node dist/cli/crear-superadmin.js
@@ -107,8 +109,9 @@ MSYS_NO_PATHCONV=1 docker compose -f infra/compose.datos.yml exec -T postgres ps
 MSYS_NO_PATHCONV=1 docker compose -f infra/compose.datos.yml exec -T postgres psql -U cootep -d cootep -f /docker-entrypoint-initdb.d/04-administracion.sql
 ```
 
-Si clonó los repositorios como carpetas hermanas (sin submódulos), ajuste las variables
-`RUTA_*` de `infra/.env` (por ejemplo `RUTA_BACKEND_PRINCIPAL=../../backend-principal`).
+Para desarrollar, `bash scripts/clonar-repositorios.sh main` deja `apps/` en lo último de `main`. Si
+prefiere los repositorios como carpetas hermanas de `cootep-turno`, ajuste las variables `RUTA_*` de
+`infra/.env` (por ejemplo `RUTA_BACKEND_PRINCIPAL=../../backend-principal`).
 
 ### Índices y columnas de la analítica
 
@@ -203,23 +206,29 @@ git switch -c feature/<nombre>          # en cada repositorio que vaya a tocar
 git push -u origin feature/<nombre>
 ```
 
-Mensajes de commit en español y en presente («Agrega…», «Corrige…»). Cuando las ramas de una
-funcionalidad se fusionan en `main`, se actualizan los submódulos de este repositorio.
+Mensajes de commit en español y en presente («Agrega…», «Corrige…»).
 
-## Trabajo con submódulos
+## Versión de entrega
+
+La entrega se identifica con la etiqueta `v1.0.0` en los seis repositorios. Se crea cuando todas
+las ramas están unidas en `main`, en cada repositorio:
 
 ```bash
-git submodule update --remote --merge   # trae lo último de cada repositorio
-git add apps && git commit -m "Actualiza submódulos"
-git tag v1.0.0 && git push --follow-tags
+git switch main && git pull
+git tag -a v1.0.0 -m "Entrega final"
+git push origin v1.0.0
 ```
+
+Después, desde la raíz de este repositorio, `python scripts/empaquetar_entrega.py v1.0.0` deja en
+`entrega/` el ZIP del código de los seis repositorios en esa etiqueta y el archivo de texto con los
+enlaces y el commit exacto de cada uno, que son lo que se sube a Moodle.
 
 Scripts de ayuda (desde Git Bash):
 
+- `bash scripts/clonar-repositorios.sh [etiqueta o rama]`: clona o actualiza los cinco repositorios en `apps/`.
+- `python scripts/empaquetar_entrega.py [etiqueta]`: arma el ZIP y el archivo de enlaces de la entrega.
 - `./scripts/publicar-en-github.sh`: sube cada carpeta a su repositorio de la organización.
-- `./scripts/agregar-submodulos.sh`: agrega los cinco repositorios en `apps/`.
-- `python scripts/empaquetar_entrega.py <url-de-este-repo> v1.0.0`: arma el ZIP para Moodle con el
-  contenido de los submódulos (la descarga ZIP de GitHub no los incluye).
+- `scripts/medir-cache.js` y `scripts/demo.ps1`: medición de la caché y datos de demostración.
 
 ## Documentación
 

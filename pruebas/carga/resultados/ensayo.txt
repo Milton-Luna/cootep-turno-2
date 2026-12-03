@@ -1,0 +1,16 @@
+[*] 1 ronda(s) de 100 registros, 100 a la vez, contra http://localhost:3000
+
+== Ronda 1: 100/100 registros con 201 (100.0 %, umbral 80 %)
+   Latencia: mediana 3748.0 ms · p95 4418.7 ms · máxima 4483.5 ms
+   PostgreSQL: 100 usuarios (100 distintos) · correos: 100
+   Memoria del backend: 89.2 → pico 89.2 → 78.9 MiB (crece -10.3)
+   [OK] Al menos 80 % de registros con 201
+   [OK] Ninguna petición sin respuesta
+   [OK] Un usuario en PostgreSQL por cada 201, sin duplicados
+   [OK] Un correo de verificación por cada 201
+   [OK] Memoria crece menos de 64 MiB
+
+[+] Resultados en D:\COOTEP-ARQUITECTURA-SOFTWARE\cootep-turno\pruebas\carga\resultados\registro_20261203_113026.json y .png
+[+] Usuarios de prueba borrados: 100
+
+VEREDICTO: PASA la prueba de registro con umbral 80 %

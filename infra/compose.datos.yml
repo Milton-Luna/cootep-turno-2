@@ -1,9 +1,9 @@
 # Cinco motores de datos de COOTEP Turno.
 # Arranque (después de crear la red): docker compose -f infra/compose.datos.yml up -d --wait
-# Los puertos no se publican: las aplicaciones llegan por la red externa cootep-net.
+# Los puertos no se publican: las aplicaciones llegan por la red externa cootep2-net.
 # Para depurar desde el equipo, descomente el bloque "ports" del motor que necesite.
 
-name: cootep-datos
+name: cootep2-datos
 
 services:
   postgres:
@@ -21,8 +21,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-    ports: ["127.0.0.1:5433:5432"]
-    networks: [cootep-net]
+    ports: ["127.0.0.1:${PUERTO_POSTGRES:-5433}:5432"]
+    networks: [cootep2-net]
     restart: unless-stopped
 
   redis:
@@ -38,7 +38,7 @@ services:
       timeout: 5s
       retries: 10
     # ports: ["127.0.0.1:6379:6379"]
-    networks: [cootep-net]
+    networks: [cootep2-net]
     restart: unless-stopped
 
   mongo:
@@ -57,8 +57,8 @@ services:
       timeout: 5s
       retries: 10
       start_period: 20s
-    ports: ["127.0.0.1:27018:27017"]
-    networks: [cootep-net]
+    ports: ["127.0.0.1:${PUERTO_MONGO:-27018}:27017"]
+    networks: [cootep2-net]
     restart: unless-stopped
 
   cassandra:
@@ -79,7 +79,7 @@ services:
       timeout: 10s
       retries: 20
       start_period: 60s
-    networks: [cootep-net]
+    networks: [cootep2-net]
     restart: unless-stopped
 
   clickhouse:
@@ -103,7 +103,7 @@ services:
       retries: 10
       start_period: 20s
     # ports: ["127.0.0.1:8123:8123"]
-    networks: [cootep-net]
+    networks: [cootep2-net]
     restart: unless-stopped
 
 volumes:
@@ -114,5 +114,5 @@ volumes:
   clickhouse_datos:
 
 networks:
-  cootep-net:
+  cootep2-net:
     external: true

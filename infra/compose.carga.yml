@@ -1,0 +1,14 @@
+# Ajuste para la prueba de carga (pruebas/carga): el backend manda los correos al buzón de pruebas
+# (Mailpit, http://localhost:${PUERTO_CORREO}) y no al SMTP real, para no enviar un correo por registro.
+#   docker compose -f infra/compose.apps.yml -f infra/compose.carga.yml up -d --wait backend-principal
+# Para volver al correo de infra/.env:
+#   docker compose -f infra/compose.apps.yml up -d --wait backend-principal
+
+services:
+  backend-principal:
+    environment:
+      SMTP_HOST: correo
+      SMTP_PUERTO: "1025"
+      SMTP_SEGURO: "false"
+      SMTP_USUARIO: ""
+      SMTP_CLAVE: ""

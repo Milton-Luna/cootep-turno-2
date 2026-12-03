@@ -3,13 +3,13 @@
 #   docker compose -f infra/compose.apps.yml up -d --build --wait
 # Se publican el backend principal (3000, para la APK), la web (8080) y el buzón de correo de pruebas (8025).
 
-name: cootep-apps
+name: cootep2-apps
 
 services:
   backend-principal:
     build:
       context: ${RUTA_BACKEND_PRINCIPAL:-../apps/backend-principal}
-    image: cootep/backend-principal:1.0.0
+    image: cootep/backend-principal:2.0.0
     environment:
       NODE_ENV: production
       PORT: "3000"
@@ -54,13 +54,13 @@ services:
       timeout: 5s
       retries: 12
       start_period: 20s
-    networks: [cootep-net]
+    networks: [cootep2-net]
     restart: unless-stopped
 
   motor-filas:
     build:
       context: ${RUTA_MOTOR_FILAS:-../apps/motor-filas}
-    image: cootep/motor-filas:1.0.0
+    image: cootep/motor-filas:2.0.0
     environment:
       REDIS_HOST: redis
       REDIS_PORT: "6379"
@@ -72,13 +72,13 @@ services:
       timeout: 5s
       retries: 12
       start_period: 40s
-    networks: [cootep-net]
+    networks: [cootep2-net]
     restart: unless-stopped
 
   analitica:
     build:
       context: ${RUTA_ANALITICA:-../apps/analitica}
-    image: cootep/analitica:1.0.0
+    image: cootep/analitica:2.0.0
     environment:
       MONGO_URL: mongodb://cootep_app:${MONGO_APP_PASSWORD}@mongo:27017/cootep?authSource=cootep
       MONGO_DB: cootep
@@ -93,13 +93,13 @@ services:
       timeout: 5s
       retries: 12
       start_period: 15s
-    networks: [cootep-net]
+    networks: [cootep2-net]
     restart: unless-stopped
 
   web:
     build:
       context: ${RUTA_WEB:-../apps/web}
-    image: cootep/web:1.0.0
+    image: cootep/web:2.0.0
     ports:
       - "${PUERTO_WEB:-8080}:8080"
     depends_on:
@@ -110,7 +110,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 6
-    networks: [cootep-net]
+    networks: [cootep2-net]
     restart: unless-stopped
 
   # Buzón de pruebas: recibe los correos de recuperación y activación sin enviarlos a internet.
@@ -122,9 +122,9 @@ services:
       MP_SMTP_AUTH_ALLOW_INSECURE: "1"
     ports:
       - "${PUERTO_CORREO:-8025}:8025"
-    networks: [cootep-net]
+    networks: [cootep2-net]
     restart: unless-stopped
 
 networks:
-  cootep-net:
+  cootep2-net:
     external: true
