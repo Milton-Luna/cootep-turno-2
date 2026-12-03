@@ -4,6 +4,9 @@ infra/.env.*
 !infra/.env.example
 .env
 
+# Repositorios de código clonados por scripts/clonar-repositorios.sh
+apps/
+
 # Paquetes de entrega generados
 *.zip
 entrega/
@@ -13,3 +16,6 @@ entrega/
 Thumbs.db
 .vscode/
 .idea/
+
+# Archivos compilados de Python
+__pycache__/

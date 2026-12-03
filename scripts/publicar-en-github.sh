@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Sube cada carpeta local a su repositorio (ya creado) en la organización de GitHub.
 #
-# Uso, desde Git Bash en D:\ECOTEP:
+# Uso, desde Git Bash en D:\COOTEP-ARQUITECTURA-SOFTWARE:
 #   ./cootep-turno/scripts/publicar-en-github.sh
 # Requiere git con sesión de GitHub (la primera vez Git abre el navegador para autorizar).
 set -euo pipefail
 
 ORG="${ORG:-COOTEP-GESTOR-TURNOS}"
+# Esta entrega vive en repositorios nuevos con el sufijo -2 (backend-principal-2, frontend-2...).
+SUFIJO="${SUFIJO--2}"
 RAIZ="$(cd "$(dirname "$0")/../.." && pwd)"
 
 # carpeta local : repositorio en GitHub
@@ -21,7 +23,7 @@ REPOS=(
 
 for par in "${REPOS[@]}"; do
   carpeta="${par%%:*}"
-  repo="${par##*:}"
+  repo="${par##*:}${SUFIJO}"
   dir="$RAIZ/$carpeta"
   [ -d "$dir" ] || { echo "No existe la carpeta $dir" >&2; exit 1; }
   echo "== $carpeta -> $ORG/$repo"
@@ -39,4 +41,4 @@ for par in "${REPOS[@]}"; do
   git push -u origin main
 done
 
-echo "Listo. Ahora agregue los submódulos: ./cootep-turno/scripts/agregar-submodulos.sh"
+echo "Listo. Para trabajar con todo: bash cootep-turno/scripts/clonar-repositorios.sh main"
